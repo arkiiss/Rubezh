@@ -1,3 +1,4 @@
+
 name: Rubezh CI/CD
 
 on:
@@ -12,6 +13,11 @@ permissions:
 
 env:
   IMAGE_NAME: ghcr.io/arkiiss/rubezh
+
+# Не допускаем параллельных деплоев
+concurrency:
+  group: rubezh-production
+  cancel-in-progress: false
 
 jobs:
   build-and-test:
@@ -28,7 +34,7 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Build two-stage Docker image
+      - name: Build Docker image
         run: docker build -t rubezh:ci .
 
       - name: Run Prolog tests
@@ -38,14 +44,14 @@ jobs:
             rubezh:ci \
             swipl -q -s tests/game_tests.pl -g run_tests -t halt
 
-      - name: Start server
+      - name: Start test server
         run: |
           docker run -d --name rubezh-ci \
             -p 127.0.0.1:8080:8080 \
             -p 127.0.0.1:5000:5000 \
             rubezh:ci
 
-      - name: Wait for server readiness
+      - name: Wait for server
         run: |
           curl --fail --silent --show-error \
             --retry 20 --retry-all-errors \
@@ -55,7 +61,7 @@ jobs:
       - name: Run network tests
         run: node tests/network.mjs
 
-      - name: Show server logs on failure
+      - name: Show logs on failure
         if: failure()
         run: docker logs rubezh-ci || true
 
@@ -63,7 +69,7 @@ jobs:
         if: always()
         run: docker rm -f rubezh-ci || true
 
-      - name: Login to GitHub Container Registry
+      - name: Login to GHCR
         if: github.event_name == 'push'
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" | \
@@ -71,11 +77,79 @@ jobs:
             -u "${{ github.actor }}" \
             --password-stdin
 
-      - name: Publish Docker image
+      - name: Publish image
         if: github.event_name == 'push'
         run: |
           docker tag rubezh:ci "${IMAGE_NAME}:${GITHUB_SHA}"
           docker tag rubezh:ci "${IMAGE_NAME}:latest"
-
           docker push "${IMAGE_NAME}:${GITHUB_SHA}"
           docker push "${IMAGE_NAME}:latest"
+
+  deploy:
+    name: Deploy to Yandex Cloud
+    needs: build-and-test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    runs-on: [self-hosted, Linux, X64, rubezh-deploy]
+    timeout-minutes: 10
+
+    steps:
+      - name: Deploy with rollback
+        env:
+          DEPLOY_IMAGE: ghcr.io/arkiiss/rubezh:${{ github.sha }}
+        run: |
+          set -Eeuo pipefail
+
+          echo "Pulling verified image..."
+          docker pull "$DEPLOY_IMAGE"
+
+          HAD_OLD=false
+
+          if docker container inspect rubezh >/dev/null 2>&1; then
+            HAD_OLD=true
+
+            if docker container inspect rubezh-rollback >/dev/null 2>&1; then
+              docker rm -f rubezh-rollback
+            fi
+
+            docker stop rubezh
+            docker rename rubezh rubezh-rollback
+          fi
+
+          rollback() {
+            echo "Deployment failed. Restoring previous version..."
+
+            docker rm -f rubezh >/dev/null 2>&1 || true
+
+            if [ "$HAD_OLD" = true ]; then
+              docker rename rubezh-rollback rubezh
+              docker start rubezh
+            fi
+          }
+
+          if ! docker run -d \
+            --name rubezh \
+            --restart unless-stopped \
+            -p 8080:8080 \
+            "$DEPLOY_IMAGE"; then
+            rollback
+            exit 1
+          fi
+
+          echo "Checking new version..."
+
+          if ! curl --fail --silent --show-error \
+            --retry 20 --retry-all-errors \
+            --retry-delay 2 --max-time 5 \
+            http://127.0.0.1:8080/ -o /dev/null; then
+            rollback
+            exit 1
+          fi
+
+          echo "Deployment successful!"
+
+          if [ "$HAD_OLD" = true ]; then
+            docker rm rubezh-rollback
+          fi
+
+          docker image prune -f
