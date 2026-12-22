@@ -1,0 +1,15 @@
+.git
+.github
+.vscode
+.metals
+.idea
+
+target
+project/target
+project/project
+
+lib
+
+*.log
+.DS_Store
+Thumbs.db
