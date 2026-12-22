@@ -46,8 +46,10 @@ jobs:
             -p 127.0.0.1:8080:8080 \
             -p 127.0.0.1:5000:5000 \
             rubezh:ci
-          curl --fail --silent --show-error --retry 20 --retry-connrefused \
+
+          curl --fail --silent --show-error --retry 20 --retry-all-errors \
             --retry-delay 1 --max-time 5 http://127.0.0.1:8080/ -o /dev/null
+
           node tests/network.mjs
 
       - name: Show server logs on failure
