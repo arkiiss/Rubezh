@@ -1,0 +1,118 @@
+:root {
+  color-scheme: light;
+  --paper: #f6f5f0;
+  --ink: #252624;
+  --muted: #626059;
+  --line: #d3cfc3;
+  --north: #344f70;
+  --south: #99492f;
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+* { box-sizing: border-box }
+body { margin: 0 }
+button, input { font: inherit }
+button { color: inherit; cursor: pointer }
+button:disabled { cursor: default; opacity: .48 }
+:focus-visible { outline: 2px solid var(--north); outline-offset: 3px }
+[hidden] { display: none !important }
+
+.top, main { width: min(940px, calc(100% - 48px)); margin-inline: auto }
+.top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 27px 0 17px;
+  border-bottom: 1px solid var(--line);
+}
+h1 { margin: 0; font-size: 1.65rem; font-weight: 720; letter-spacing: -.035em }
+h2 { margin: 0 0 15px; font-size: 1.25rem; line-height: 1.23; font-weight: 680 }
+.connection { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: .79rem }
+.connection i { width: 6px; height: 6px; border-radius: 50%; background: #918c7d }
+.connection.ready i { background: #416448 }
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(244px, 284px);
+  align-items: start;
+  gap: clamp(24px, 5vw, 52px);
+  margin-block: 34px 40px;
+}
+.arena { width: 100% }
+.arena-caption {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding-inline: 4.55%;
+  color: var(--muted);
+  font-size: .8rem;
+}
+#counter { margin-left: auto; font-size: .71rem; font-variant-numeric: tabular-nums }
+canvas { display: block; width: 100%; aspect-ratio: 1; touch-action: manipulation }
+.swatch { display: inline-block; flex: none; width: 8px; height: 8px; background: var(--south); border-radius: 1px }
+.swatch.north { background: var(--north); border-radius: 50% }
+
+.controls { padding-top: 37px; min-width: 0 }
+.lobby-buttons { display: grid; gap: 8px }
+.solid, .outline, input, .actions button { min-height: 39px; border: 1px solid var(--line); border-radius: 4px }
+.solid, .outline { padding: 7px 11px; font-size: .88rem; font-weight: 620 }
+.solid { color: #fff; background: var(--ink); border-color: var(--ink) }
+.solid:not(:disabled):hover { background: #393a37 }
+.outline { background: transparent }
+.outline:not(:disabled):hover, .actions button:not(:disabled):hover { background: #edebe2 }
+#join-form { margin-top: 23px }
+label { display: block; margin-bottom: 7px; color: var(--muted); font-size: .82rem }
+.join-row { display: flex; gap: 8px }
+input { width: 100%; min-width: 0; padding: 6px 9px; background: #fffefa; color: var(--ink); text-transform: uppercase; letter-spacing: .13em }
+
+#mode-label { margin: 0 0 6px; color: var(--muted); font-size: .8rem }
+.hint { color: var(--muted); font-size: .83rem }
+#status-detail { margin: -5px 0 13px }
+.invite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 17px;
+}
+.invite strong { font: 650 .97rem ui-monospace, Consolas, monospace; letter-spacing: .09em }
+.invite button { font-size: .77rem }
+
+.players { width: 100%; margin-bottom: 19px; border-collapse: collapse; text-align: left; font-size: .87rem }
+.players th, .players td { padding: 8px 0; border-bottom: 1px solid var(--line) }
+.players th:last-child, .players td { text-align: right }
+.players thead th { padding-block: 2px 6px; color: var(--muted); font-size: .76rem; font-weight: 500 }
+.players tbody th { font-weight: 550 }
+.players .swatch { margin-right: 7px; vertical-align: 1px }
+.players small { margin-left: 4px; color: var(--muted); font-size: .74rem; font-weight: 400 }
+.players td { font-variant-numeric: tabular-nums }
+.players .current th { font-weight: 750 }
+.players .current .swatch { outline: 1px solid currentColor; outline-offset: 2px }
+
+.actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px }
+.actions button { padding: 5px 4px; background: transparent; font-size: .8rem; white-space: nowrap }
+.actions button[aria-pressed=true]:not(:disabled) { border-color: var(--ink); background: #e8e5da; font-weight: 650 }
+#tool-hint { margin: 8px 0 0 }
+.plain { border: 0; background: transparent; padding: 0; margin-top: 17px; font-size: .83rem; text-decoration: underline; text-underline-offset: 3px }
+#notice {
+  margin: 15px 0 0;
+  border-left: 2px solid var(--south);
+  padding-left: 9px;
+  color: #853c2d;
+  font-size: .83rem;
+}
+.rules { margin-top: 21px; border-top: 1px solid var(--line); font-size: .83rem }
+.rules summary { padding: 11px 0; cursor: pointer; font-weight: 620 }
+.rules ul { margin: 0; padding-left: 17px; color: var(--muted) }
+.rules li + li { margin-top: 6px }
+.rules p { margin: 10px 0 0; color: var(--muted) }
+
+@media (max-width: 670px) {
+  .top, main { width: min(515px, calc(100% - 28px)) }
+  .top { padding-block: 14px 10px }
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 22px; margin-block: 19px 30px }
+  .controls { padding-top: 0 }
+}

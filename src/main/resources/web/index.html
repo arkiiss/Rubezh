@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5f0">
+  <title>Рубеж</title>
+  <link rel="stylesheet" href="/styles.css?v=2">
+  <script src="/app.js?v=2" defer></script>
+</head>
+<body>
+  <header class="top">
+    <h1>Рубеж</h1>
+    <div id="connection" class="connection" role="status"><i aria-hidden="true"></i><span>Подключение</span></div>
+  </header>
+
+  <main class="layout">
+    <section class="arena" aria-label="Игровое поле">
+      <div class="arena-caption"><i class="swatch south" aria-hidden="true"></i> Ворота Юга</div>
+      <canvas id="board" tabindex="0" aria-label="Игровое поле 9 на 9. Стрелки выбирают клетку, Enter подтверждает ход."></canvas>
+      <div class="arena-caption"><i class="swatch north" aria-hidden="true"></i> Ворота Севера <span id="counter">ХОД 00</span></div>
+    </section>
+
+    <aside class="controls">
+      <section id="lobby">
+        <h2>Новая партия</h2>
+        <div class="lobby-buttons">
+          <button type="button" class="solid" id="solo" disabled>Играть с ботом</button>
+          <button type="button" class="outline" id="online" disabled>Создать комнату</button>
+        </div>
+        <form id="join-form">
+          <label for="room-code">Код комнаты</label>
+          <div class="join-row"><input id="room-code" maxlength="6" autocomplete="off" spellcheck="false"><button class="outline" id="join" disabled>Войти</button></div>
+        </form>
+      </section>
+
+      <section id="game" hidden>
+        <div id="mode-label"></div>
+        <h2 id="status" role="status"></h2>
+        <p id="status-detail" class="hint" hidden></p>
+
+        <div id="invite" class="invite" hidden>
+          <strong id="invite-code" aria-label="Код комнаты"></strong>
+          <button type="button" class="outline" id="copy">Копировать ссылку</button>
+        </div>
+
+        <table class="players" aria-label="Игроки и запас стен">
+          <thead><tr><th scope="col">Игрок</th><th scope="col">Стены</th></tr></thead>
+          <tbody>
+            <tr id="player-1"><th scope="row"><i class="swatch north" aria-hidden="true"></i>Север <small id="north-label"></small></th><td id="north-walls">8</td></tr>
+            <tr id="player-2"><th scope="row"><i class="swatch south" aria-hidden="true"></i>Юг <small id="south-label"></small></th><td id="south-walls">8</td></tr>
+          </tbody>
+        </table>
+
+        <div id="actions" class="actions" role="group" aria-label="Выбор действия">
+          <button type="button" data-tool="move" aria-pressed="true" title="1 · шаг">Шаг</button>
+          <button type="button" data-tool="h" aria-pressed="false" title="2 · горизонтальный барьер">Стена ↔</button>
+          <button type="button" data-tool="v" aria-pressed="false" title="3 · вертикальный барьер">Стена ↕</button>
+        </div>
+        <p id="tool-hint" class="hint" hidden>Выбери стык между четырьмя клетками.</p>
+        <button type="button" id="exit" class="plain">В меню</button>
+      </section>
+
+      <p id="notice" role="alert" hidden></p>
+
+      <details class="rules">
+        <summary>Как играть</summary>
+        <ul>
+          <li>Доведи фишку до одной из трёх ворот своего цвета на противоположном краю.</li>
+          <li>За ход можно шагнуть на соседнюю клетку или поставить стену на два прохода. У каждого игрока восемь стен.</li>
+          <li>Соперника на соседней клетке можно перепрыгнуть. Если прямо за ним стена или край поля, можно обойти его по диагонали.</li>
+          <li>Стены не пересекаются и не накладываются друг на друга. У каждого игрока всегда должен оставаться путь к воротам.</li>
+        </ul>
+        <p>Клавиши 1–3 выбирают действие. Стрелки двигают курсор, Enter подтверждает ход.</p>
+      </details>
+    </aside>
+  </main>
+</body>
+</html>
